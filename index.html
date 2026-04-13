@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taxi ကိုတာ">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Taxi ဆီကိုတာ</title>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --card: #1a1a1a;
+  --card2: #252525;
+  --card3: #303030;
+  --gold: #FFC107;
+  --gold2: #FFD54F;
+  --white: #f0f0f0;
+  --gray: #888;
+  --green: #4CAF50;
+  --orange: #FF9800;
+  --red: #F44336;
+  --blue: #64B5F6;
+  --cyan: #26C6DA;
+  --radius: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--white);font-family:-apple-system,'Noto Sans Myanmar',sans-serif;max-width:480px;margin:0 auto;min-height:100vh}
+
+.page{display:none;padding:20px 16px 100px}
+.page.active{display:block}
+
+/* topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar-title{font-size:21px;font-weight:700;color:var(--gold)}
+.icon-btn{background:var(--card2);border:none;color:var(--gray);font-size:16px;padding:8px 12px;border-radius:10px;cursor:pointer;font-family:inherit}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card-title{font-size:10px;color:var(--gray);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+
+/* taxi selector */
+.taxi-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-bottom:14px}
+.taxi-chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid var(--card2);background:var(--card);color:var(--gray);font-size:13px;cursor:pointer;transition:all .2s}
+.chip.active{border-color:var(--gold);color:var(--gold);background:#2a2200}
+.chip-add{border-style:dashed;color:var(--gold);border-color:var(--gold)}
+
+/* big fuel meter */
+.meter-wrap{position:relative;margin:0 auto 16px;width:200px;height:110px}
+.meter-wrap svg{width:200px;height:110px}
+.meter-center{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);text-align:center}
+.meter-val{font-size:26px;font-weight:700;color:var(--gold);line-height:1}
+.meter-sub{font-size:11px;color:var(--gray);margin-top:2px}
+
+/* stats */
+.stats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sbox{background:var(--card2);border-radius:10px;padding:10px 8px;text-align:center}
+.sbox-lbl{font-size:10px;color:var(--gray);margin-bottom:3px}
+.sbox-val{font-size:20px;font-weight:700}
+
+/* refill timeline */
+.timeline{display:flex;align-items:center;gap:0;margin-bottom:14px}
+.tl-node{display:flex;flex-direction:column;align-items:center;flex:1}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:4px;border:2px solid transparent}
+.tl-dot.done{background:var(--green);color:#fff;border-color:var(--green)}
+.tl-dot.next{background:var(--gold);color:#121212;border-color:var(--gold)}
+.tl-dot.empty{background:var(--card2);color:var(--gray);border-color:var(--card3)}
+.tl-lbl{font-size:10px;color:var(--gray);text-align:center;line-height:1.3}
+.tl-sub{font-size:11px;color:var(--white);text-align:center;font-weight:600}
+.tl-line{height:2px;background:var(--card2);flex:none;width:20px;margin-bottom:18px}
+.tl-line.done{background:var(--green)}
+
+/* km calculator */
+.km-calc{background:linear-gradient(135deg,#1a2200,#222200);border:1px solid #3a3a00;border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.km-input-row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.km-input{flex:1;background:var(--card2);border:1.5px solid var(--card3);border-radius:10px;color:var(--white);font-size:22px;font-weight:700;padding:12px 14px;font-family:inherit;outline:none;text-align:center}
+.km-input:focus{border-color:var(--gold)}
+.km-result-row{display:flex;justify-content:space-between;align-items:center;background:#1a1a00;border-radius:10px;padding:10px 14px}
+.km-result-lbl{font-size:12px;color:var(--gray)}
+.km-result-val{font-size:24px;font-weight:700;color:var(--gold)}
+
+/* progress bar */
+.prog-wrap{margin-bottom:4px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px}
+.prog-bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .4s ease;background:var(--green)}
+
+/* window info row */
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--card2)}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-size:12px;color:var(--gray)}
+.info-val{font-size:13px;font-weight:600;color:var(--white)}
+
+/* status pill */
+.status-pill{padding:8px 14px;border-radius:8px;background:var(--card2);font-size:13px;font-weight:600;text-align:center;margin-bottom:12px}
+
+/* buttons */
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px;font-family:inherit;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--gold);color:#121212}
+.btn-secondary{background:var(--card2);color:var(--white)}
+.btn-ghost{background:transparent;color:var(--gray);font-size:14px}
+.btn:disabled{opacity:.35}
+
+/* bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--card);border-top:1px solid var(--card2);display:flex;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px;cursor:pointer;color:var(--gray);font-size:10px;gap:3px;transition:color .15s;border:none;background:transparent;font-family:inherit}
+.nav-item.active{color:var(--gold)}
+.nav-icon{font-size:20px}
+
+/* forms */
+.form-group{margin-bottom:14px}
+.form-label{font-size:13px;color:var(--gray);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:13px 14px;background:var(--card2);border:1.5px solid transparent;border-radius:10px;color:var(--white);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--gold)}
+.hint-box{padding:10px 12px;background:#2a2200;border-radius:8px;border-left:3px solid var(--gold);font-size:12px;color:var(--gold2);margin-top:6px;line-height:1.6}
+
+/* modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-width:480px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:16px;text-align:center;color:var(--white)}
+.modal-opt{width:100%;padding:14px;background:var(--card2);border:none;border-radius:10px;color:var(--white);font-size:14px;font-family:inherit;cursor:pointer;margin-bottom:8px;text-align:left}
+.modal-opt.danger{color:var(--red)}
+.modal-opt.gold{color:var(--gold)}
+
+/* notif toggles */
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--card2)}
+.notif-row:last-child{border-bottom:none}
+.notif-info{flex:1}
+.notif-title{font-size:14px;color:var(--white);margin-bottom:2px}
+.notif-desc{font-size:12px;color:var(--gray)}
+.toggle{position:relative;width:44px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--card2);border-radius:13px;transition:.3s;cursor:pointer}
+.toggle-slider:before{content:'';position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--gold)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px)}
+
+/* toast */
+.toast{position:fixed;bottom:90px;left:16px;right:16px;max-width:448px;margin:0 auto;background:#333;color:white;padding:12px 16px;border-radius:10px;font-size:14px;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;text-align:center}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* install banner */
+.install-banner{background:#2a2200;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.7;color:var(--gold2);display:none}
+.install-banner.show{display:block}
+
+.divider{height:1px;background:var(--card2);margin:12px 0}
+.section-lbl{font-size:10px;color:var(--gray);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="topbar">
+    <div class="topbar-title">🚕 Taxi ကိုတာ</div>
+    <button class="icon-btn" onclick="showTaxiOptions()">⚙️ ကား</button>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    📱 <b>Home Screen တွင် ထည့်နည်း:</b><br>
+    iOS: Safari → Share (□↑) → "Add to Home Screen"<br>
+    Android: Chrome Menu ⋮ → "Add to Home Screen"
+  </div>
+
+  <!-- Taxi chips -->
+  <div class="taxi-chips" id="taxiChips"></div>
+
+  <!-- KM Calculator -->
+  <div class="km-calc">
+    <div class="section-lbl">🔢 ကီလိုမီတာ → လီတာ တွက်ချက်မည်</div>
+    <div class="km-input-row">
+      <input class="km-input" id="kmInput" type="number" placeholder="0"
+             inputmode="numeric" oninput="calcKm()">
+      <span style="color:var(--gray);font-size:14px;flex-shrink:0">km</span>
+    </div>
+    <div class="km-result-row">
+      <div>
+        <div class="km-result-lbl">ဖြည့်နိုင်သော လီတာ (km ÷ 6)</div>
+        <div class="km-result-lbl" id="kmCapNote" style="color:var(--gold2);margin-top:2px"></div>
+      </div>
+      <div class="km-result-val" id="kmResult">— L</div>
+    </div>
+  </div>
+
+  <!-- Status card -->
+  <div class="card">
+    <div class="card-title">ကိုတာ အခြေအနေ</div>
+
+    <!-- Fuel gauge SVG -->
+    <div class="meter-wrap">
+      <svg viewBox="0 0 200 110" fill="none">
+        <!-- Track -->
+        <path d="M20 100 A80 80 0 0 1 180 100" stroke="#252525" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <!-- Fill -->
+        <path id="gaugeFill" d="M20 100 A80 80 0 0 1 180 100" stroke="#FFC107" stroke-width="14"
+              stroke-linecap="round" fill="none"
+              stroke-dasharray="251" stroke-dashoffset="251" style="transition:stroke-dashoffset .6s ease"/>
+        <!-- Ticks -->
+        <line x1="20" y1="100" x2="28" y2="100" stroke="#333" stroke-width="2"/>
+        <line x1="180" y1="100" x2="172" y2="100" stroke="#333" stroke-width="2"/>
+        <line x1="100" y1="20" x2="100" y2="28" stroke="#333" stroke-width="2"/>
+        <!-- Labels -->
+        <text x="14" y="115" fill="#666" font-size="10" text-anchor="middle">0</text>
+        <text x="186" y="115" fill="#666" font-size="10" text-anchor="middle">MAX</text>
+      </svg>
+      <div class="meter-center">
+        <div class="meter-val" id="gaugeVal">— L</div>
+        <div class="meter-sub" id="gaugeSub">ကျန်ကိုတာ</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats3">
+      <div class="sbox">
+        <div class="sbox-lbl">Max ကိုတာ</div>
+        <div class="sbox-val" id="statMax" style="color:var(--white)">—</div>
+      </div>
+      <div class="sbox">
+        <div class="sbox-lbl">သုံးပြီး</div>
+        <div class="sbox-val" id="statUsed" style="color:var(--orange)">—</div>
+      </div>
+      <div class="sbox">
+        <div class="sbox-lbl">ကျန်ကိုတာ</div>
+        <div class="sbox-val" id="statRem" style="color:var(--green)">—</div>
+      </div>
+    </div>
+
+    <!-- Quota progress -->
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span>ကိုတာ သုံးမှု</span>
+        <span id="progPct">0%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Refill count stats -->
+    <div class="stats3" style="margin-bottom:12px">
+      <div class="sbox">
+        <div class="sbox-lbl">ဖြည့်ပြီး</div>
+        <div class="sbox-val" id="statCount" style="color:var(--white)">—</div>
+      </div>
+      <div class="sbox">
+        <div class="sbox-lbl">ကျန်ခွင့်</div>
+        <div class="sbox-val" id="statLeft" style="color:var(--green)">—</div>
+      </div>
+      <div class="sbox">
+        <div class="sbox-lbl">အများဆုံး</div>
+        <div class="sbox-val" style="color:var(--gray)">3</div>
+      </div>
+    </div>
+
+    <!-- Refill timeline -->
+    <div class="section-lbl">ဖြည့်မှတ်တမ်း (တစ်ပတ်)</div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="divider"></div>
+
+    <!-- Window info -->
+    <div class="section-lbl">Window အချက်အလက်</div>
+    <div class="info-row">
+      <span class="info-lbl">📅 Window စတင်ရက်</span>
+      <span class="info-val" id="infoStart">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-lbl">⏰ Window ကုန်ဆုံးရက်</span>
+      <span class="info-val" id="infoEnd">—</span>
+    </div>
+    <div class="info-row" style="margin-bottom:0">
+      <span class="info-lbl">🔄 ကျန်ရက်</span>
+      <span class="info-val" id="infoDays">—</span>
+    </div>
+
+    <div class="status-pill" id="statusPill" style="margin-top:12px">—</div>
+  </div>
+
+  <button class="btn btn-primary" id="btnRecord" onclick="showRecordModal()">⛽ ဆီဖြည့်မှတ်တမ်းတင်မည်</button>
+  <button class="btn btn-secondary" id="btnEdit" style="display:none" onclick="showEditModal()">✏️ မှတ်တမ်း ပြင်ဆင်မည်</button>
+  <button class="btn btn-ghost" onclick="showPage('notifications')">🔔 Notification ဆက်တင်</button>
+</div>
+
+<!-- ══ PAGE: SETUP ══ -->
+<div class="page" id="page-setup">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showPage('home')">← နောက်သို့</button>
+    <div class="topbar-title" id="setupTitle">Taxi ထည့်မည်</div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">Taxi နာမည် / ကားနံပတ်</label>
+      <input class="form-input" id="inputName" type="text" placeholder="ဥပမာ: Toyota Corolla — TA/1234">
+    </div>
+    <div class="form-group">
+      <label class="form-label">7-ရက် Max ကိုတာ (လီတာ)</label>
+      <input class="form-input" id="inputMaxQuota" type="number" step="1" placeholder="ဥပမာ: 54"
+             oninput="updateQuotaHint()">
+      <div class="hint-box" id="quotaHint" style="display:none"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">km per liter rate (default: 6 km = 1 L)</label>
+      <input class="form-input" id="inputKmRate" type="number" step="0.5" placeholder="6" value="6">
+    </div>
+    <button class="btn btn-primary" onclick="saveTaxi()">သိမ်းဆည်းမည်</button>
+  </div>
+</div>
+
+<!-- ══ PAGE: NOTIFICATIONS ══ -->
+<div class="page" id="page-notifications">
+  <div class="topbar">
+    <button class="icon-btn" onclick="showPage('home')">← နောက်သို့</button>
+    <div class="topbar-title">🔔 Notification</div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Notification ဆက်တင်</div>
+    <button class="btn btn-primary" id="notifBtn" onclick="requestNotif()" style="margin-bottom:8px">
+      🔔 Notification ခွင့်ပြုမည်
+    </button>
+    <button class="btn btn-secondary" id="btnInstall" onclick="installPWA()" style="display:none;margin-bottom:0">
+      📲 App Install လုပ်မည် (Android Chrome)
+    </button>
+  </div>
+  <div class="card">
+    <div class="card-title">သတိပေးချိန် On/Off</div>
+    <div class="notif-row">
+      <div class="notif-info">
+        <div class="notif-title">🌅 မနက် 7:00</div>
+        <div class="notif-desc">ဆီဖြည့်နိုင်သောနေ့ မနက် သတိပေး + ဖြည့်နိုင်သောလီတာ ပြသ</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="togMorning" checked onchange="saveNotifSettings()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="notif-row">
+      <div class="notif-info">
+        <div class="notif-title">🌙 ညနေ 18:00</div>
+        <div class="notif-desc">Window ကုန်မတိုင်မီ ကျန်ကိုတာ သတိပေး</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="togEvening" checked onchange="saveNotifSettings()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="notif-row">
+      <div class="notif-info">
+        <div class="notif-title">🆕 Window ပြန်သစ်သောနေ့</div>
+        <div class="notif-desc">ကိုတာ အသစ် ရောက်ပြီ သတိပေး</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="togReset" checked onchange="saveNotifSettings()"><span class="toggle-slider"></span></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Notification စမ်းသပ်မည်</div>
+    <button class="btn btn-secondary" onclick="testNotif('morning')" style="margin-bottom:8px">🌅 မနက် notification</button>
+    <button class="btn btn-secondary" onclick="testNotif('evening')" style="margin-bottom:0">🌙 ညနေ notification</button>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <div class="nav-icon">🚕</div><div>ကိုတာ</div>
+  </button>
+  <button class="nav-item" id="nav-setup" onclick="goAddTaxi()">
+    <div class="nav-icon">＋</div><div>Taxi ထည့်</div>
+  </button>
+  <button class="nav-item" id="nav-notif" onclick="showPage('notifications')">
+    <div class="nav-icon">🔔</div><div>Notification</div>
+  </button>
+</div>
+
+<!-- Record Modal -->
+<div class="overlay" id="recordOverlay">
+  <div class="modal">
+    <div class="modal-title" id="recordTitle">ဆီဖြည့်မှတ်တမ်းတင်မည်</div>
+
+    <!-- Odometer readings -->
+    <div style="background:var(--card2);border-radius:12px;padding:14px;margin-bottom:12px">
+      <div style="font-size:10px;color:var(--gray);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">🔢 ကားဒိုင်ခွက် ကီလို Reading</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <div style="font-size:11px;color:var(--gray);margin-bottom:5px">ယခင် ဖြည့်ခဲ့သောအခါ</div>
+          <input class="form-input" id="modalOdoPrev" type="number" inputmode="numeric"
+                 placeholder="ဥပမာ: 12450" oninput="updateModalCalc()"
+                 style="font-size:16px;text-align:center;padding:10px">
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--gray);margin-bottom:5px">ယနေ့ ဆိုင်ရောက်ချိန်</div>
+          <input class="form-input" id="modalOdoCurr" type="number" inputmode="numeric"
+                 placeholder="ဥပမာ: 12621" oninput="updateModalCalc()"
+                 style="font-size:16px;text-align:center;padding:10px">
+        </div>
+      </div>
+      <!-- Calculation result -->
+      <div style="background:var(--card3);border-radius:8px;padding:10px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--gray)">မောင်းနှင်ခဲ့သော ကီလို</span>
+          <span style="font-size:16px;font-weight:700;color:var(--white)" id="modalKmDiff">— km</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--gray)">ဖြည့်နိုင်သော လီတာ (km ÷ <span id="modalRate">6</span>)</span>
+          <span style="font-size:16px;font-weight:700;color:var(--cyan)" id="modalLitCalc">— L</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--gray)">ကိုတာ ကျန်ရှိသည်</span>
+          <span style="font-size:13px;font-weight:600;color:var(--orange)" id="modalRemQuota">— L</span>
+        </div>
+        <div style="height:1px;background:var(--card2);margin:6px 0"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--gold2);font-weight:600">ဒီတစ်ကြိမ် ဖြည့်နိုင်သည်</span>
+          <span style="font-size:20px;font-weight:700;color:var(--gold)" id="modalCanFill">— L</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">တကယ် ဖြည့်သော လီတာ</label>
+      <input class="form-input" id="modalLitres" type="number" step="0.5"
+             placeholder="ဥပမာ: 28.5" style="font-size:20px;text-align:center">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ဆီဖြည့်ရက် (default: ဒီနေ့)</label>
+      <input class="form-input" id="modalDate" type="date">
+    </div>
+    <button class="btn btn-primary" onclick="saveRefill()">မှတ်တမ်းတင်မည်</button>
+    <button class="btn btn-ghost" onclick="closeOverlay('recordOverlay')">မလုပ်တော့ပါ</button>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-title" id="editTitle">မှတ်တမ်း ပြင်ဆင်မည်</div>
+    <div class="form-group">
+      <label class="form-label" id="editHintLbl"></label>
+      <input class="form-input" id="editLitres" type="number" step="0.5" style="font-size:20px;text-align:center">
+    </div>
+    <button class="btn btn-primary" onclick="saveEdit()">သိမ်းမည်</button>
+    <button class="btn" style="background:var(--card2);color:var(--red);margin-bottom:8px" onclick="confirmDelete()">🗑️ ဤ ဖြည့်မှတ်တမ်း ဖျက်မည်</button>
+    <button class="btn btn-ghost" onclick="closeOverlay('editOverlay')">မလုပ်တော့ပါ</button>
+  </div>
+</div>
+
+<!-- Taxi Options Modal -->
+<div class="overlay" id="taxiOptOverlay">
+  <div class="modal">
+    <div class="modal-title" id="taxiOptTitle">Taxi ရွေးမည်</div>
+    <div id="taxiOptList"></div>
+    <button class="btn btn-ghost" onclick="closeOverlay('taxiOptOverlay')">မလုပ်တော့ပါ</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONSTANTS & STORAGE
+// ══════════════════════════════════════════
+const MAX_REFILLS  = 3;
+const WINDOW_DAYS  = 7;
+const WINDOW_MS    = WINDOW_DAYS * 24 * 60 * 60 * 1000;
+const DEFAULT_RATE = 6; // km per litre
+
+const S_TAXIS  = 'tq_taxis';
+const S_ACTIVE = 'tq_active';
+const S_NOTIF  = 'tq_notif';
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function getTaxis()  { try { return JSON.parse(localStorage.getItem(S_TAXIS)||'[]'); } catch(e){return[];} }
+function saveTaxis(t){ localStorage.setItem(S_TAXIS, JSON.stringify(t)); }
+function getActiveTaxi() {
+  const id = localStorage.getItem(S_ACTIVE);
+  const list = getTaxis();
+  return list.find(t => t.id === id) || list[0] || null;
+}
+function setActiveTaxi(id){ localStorage.setItem(S_ACTIVE, id); }
+function getTaxiData(id)  { try { return JSON.parse(localStorage.getItem('tq_d_'+id)||'{}'); } catch(e){return{};} }
+function saveTaxiData(id,d){ localStorage.setItem('tq_d_'+id, JSON.stringify(d)); }
+function getNotifSettings(){ try { return JSON.parse(localStorage.getItem(S_NOTIF)||'{"morning":true,"evening":true,"reset":true}'); } catch(e){return{morning:true,evening:true,reset:true};} }
+function saveNotifSettings(){
+  const s={morning:document.getElementById('togMorning').checked, evening:document.getElementById('togEvening').checked, reset:document.getElementById('togReset').checked};
+  localStorage.setItem(S_NOTIF, JSON.stringify(s));
+}
+
+// ══════════════════════════════════════════
+// QUOTA LOGIC
+// ══════════════════════════════════════════
+
+function kmToLitres(km, rate) {
+  return Math.round((km / rate) * 10) / 10; // 1 decimal
+}
+
+function checkWindowExpiry(taxi, data) {
+  if (data.windowStart && Date.now() - data.windowStart >= WINDOW_MS) {
+    return { windowStart:null, refills:[], usedL:0 };
+  }
+  return data;
+}
+
+function getRefillsInWindow(data) {
+  return data.refills || [];
+}
+
+function getUsedLitres(data) {
+  return (data.refills||[]).reduce((s,r) => s+(r.litres||0), 0);
+}
+
+function getRefillCount(data) {
+  return (data.refills||[]).length;
+}
+
+function getRemainingLitres(taxi, data) {
+  return Math.max(0, taxi.maxQuota - getUsedLitres(data));
+}
+
+function getRefillableByKm(km, taxi, data) {
+  const rate    = taxi.kmRate || DEFAULT_RATE;
+  const byKm    = kmToLitres(km, rate);
+  const rem     = getRemainingLitres(taxi, data);
+  // Can fill min(km-based, remaining quota)
+  return Math.min(byKm, rem);
+}
+
+// ══════════════════════════════════════════
+// DATE HELPERS
+// ══════════════════════════════════════════
+
+function fmtDate(ms) {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  return `${String(d.getDate()).padStart(2,'0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()} (${DAYS[d.getDay()]})`;
+}
+function fmtShort(ms) {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  return `${String(d.getDate()).padStart(2,'0')} ${MONTHS[d.getMonth()]} (${DAYS[d.getDay()]})`;
+}
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateFromStr(s) {
+  if (!s) return Date.now();
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y,m-1,d,0,0,0,0).getTime();
+}
+function daysLeft(windowStart) {
+  if (!windowStart) return 0;
+  const ms = windowStart + WINDOW_MS - Date.now();
+  return Math.max(0, Math.ceil(ms / 86400000));
+}
+
+// ══════════════════════════════════════════
+// UI RENDER
+// ══════════════════════════════════════════
+
+function renderHome() {
+  const taxis = getTaxis();
+  const active = getActiveTaxi();
+
+  // chips
+  const chips = document.getElementById('taxiChips');
+  chips.innerHTML = '';
+  taxis.forEach(t => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (active && t.id === active.id ? ' active' : '');
+    c.textContent = '🚕 ' + t.name.split('—')[0].trim().substring(0,12);
+    c.onclick = () => { setActiveTaxi(t.id); renderHome(); };
+    chips.appendChild(c);
+  });
+
+  if (!active) return;
+
+  let data = getTaxiData(active.id);
+  data = checkWindowExpiry(active, data);
+  if (!data.windowStart && data !== getTaxiData(active.id)) saveTaxiData(active.id, data);
+
+  const used   = getUsedLitres(data);
+  const rem    = getRemainingLitres(active, data);
+  const count  = getRefillCount(data);
+  const left   = MAX_REFILLS - count;
+  const pct    = active.maxQuota > 0 ? Math.min(100, Math.round(used/active.maxQuota*100)) : 0;
+
+  // Gauge
+  const gaugeLen = 251;
+  const fillLen  = gaugeLen * (1 - pct/100);
+  document.getElementById('gaugeFill').setAttribute('stroke-dashoffset', fillLen.toFixed(1));
+  document.getElementById('gaugeVal').textContent = rem.toFixed(1) + ' L';
+  document.getElementById('gaugeSub').textContent = 'ကျန်ကိုတာ';
+
+  // Stats
+  document.getElementById('statMax').textContent  = active.maxQuota + ' L';
+  document.getElementById('statUsed').textContent = used.toFixed(1) + ' L';
+  document.getElementById('statRem').textContent  = rem.toFixed(1) + ' L';
+  document.getElementById('statCount').textContent = count;
+  document.getElementById('statLeft').textContent  = left;
+
+  // Progress
+  document.getElementById('progPct').textContent = pct + '%';
+  const fill = document.getElementById('progFill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 80 ? 'var(--red)' : pct > 50 ? 'var(--orange)' : 'var(--green)';
+
+  // Timeline
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  for (let i = 0; i < MAX_REFILLS; i++) {
+    if (i > 0) {
+      const line = document.createElement('div');
+      line.className = 'tl-line' + (i < count ? ' done' : '');
+      tl.appendChild(line);
+    }
+    const node = document.createElement('div');
+    node.className = 'tl-node';
+    const r = (data.refills||[])[i];
+    const dotClass = r ? 'done' : (i === count ? 'next' : 'empty');
+    node.innerHTML = `
+      <div class="tl-dot ${dotClass}">${r ? '✓' : (i+1)}</div>
+      <div class="tl-lbl">${i === 0 ? 'ပထမ' : i === 1 ? 'ဒုတိယ' : 'တတိယ'}</div>
+      ${r ? `<div class="tl-sub">${r.litres.toFixed(1)}L</div>
+               <div class="tl-lbl">${r.km ? r.km+'km' : ''}</div>
+               <div class="tl-lbl">${r.odoCurr ? r.odoCurr.toLocaleString() : fmtShort(r.date)}</div>`
+            : `<div class="tl-sub" style="color:var(--gray)">${dotClass==='next'?'နောက်':'—'}</div>`}
+    `;
+    tl.appendChild(node);
+  }
+
+  // Window info
+  document.getElementById('infoStart').textContent = data.windowStart ? fmtDate(data.windowStart) : '—';
+  document.getElementById('infoEnd').textContent   = data.windowStart ? fmtDate(data.windowStart + WINDOW_MS) : '—';
+  const dl = daysLeft(data.windowStart);
+  document.getElementById('infoDays').textContent  = data.windowStart ? dl + ' ရက်' : '—';
+
+  // Status pill
+  const sp = document.getElementById('statusPill');
+  if (!data.windowStart) {
+    sp.textContent = 'Window မစသေးပါ — ဆီဖြည့်ဖို့ အဆင်သင့်';
+    sp.style.color = 'var(--green)';
+  } else if (count >= MAX_REFILLS || rem <= 0.01) {
+    sp.textContent = `ကိုတာ/ဖြည့်ခွင့် ကုန်ပြီ — ${dl} ရက်နောက် Window ပြန်သစ်မည်`;
+    sp.style.color = 'var(--red)';
+  } else if (dl <= 1) {
+    sp.textContent = `⚠️ Window မနက်ဖြန် ပြန်သစ်မည် — ${left} ကြိမ် ကျန်`;
+    sp.style.color = 'var(--orange)';
+  } else {
+    sp.textContent = `Window ကျန် ${dl} ရက် — ${left} ကြိမ် ကျန်`;
+    sp.style.color = 'var(--green)';
+  }
+
+  const canRecord = count < MAX_REFILLS && rem > 0.01;
+  document.getElementById('btnRecord').disabled = !canRecord;
+  document.getElementById('btnEdit').style.display = count > 0 ? '' : 'none';
+}
+
+// ══════════════════════════════════════════
+// KM CALCULATOR (standalone)
+// ══════════════════════════════════════════
+
+function calcKm() {
+  const km  = parseFloat(document.getElementById('kmInput').value) || 0;
+  const t   = getActiveTaxi();
+  const rate = t ? (t.kmRate || DEFAULT_RATE) : DEFAULT_RATE;
+  const lit = km > 0 ? kmToLitres(km, rate) : 0;
+  const res  = document.getElementById('kmResult');
+  const note = document.getElementById('kmCapNote');
+
+  if (km <= 0) { res.textContent = '— L'; note.textContent = ''; return; }
+  res.textContent = lit.toFixed(1) + ' L';
+
+  if (t) {
+    const data = getTaxiData(t.id);
+    const rem  = getRemainingLitres(t, data);
+    const canFill = Math.min(lit, rem);
+    if (lit > rem) {
+      note.textContent = `⚠️ ကိုတာ ကျန် ${rem.toFixed(1)} L သာ → ${canFill.toFixed(1)} L ဖြည့်နိုင်`;
+    } else {
+      note.textContent = `✅ ${km} km ÷ ${rate} = ${lit.toFixed(1)} L ဖြည့်နိုင်`;
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// RECORD REFILL
+// ══════════════════════════════════════════
+
+function showRecordModal() {
+  const t = getActiveTaxi();
+  if (!t) { showToast('Taxi ကို ဦးစွာ ထည့်ပါ'); return; }
+  const data  = getTaxiData(t.id);
+  const count = getRefillCount(data);
+  const rem   = getRemainingLitres(t, data);
+
+  document.getElementById('recordTitle').textContent =
+    count === 0 ? 'ပထမ ဆီဖြည့်မှတ်တမ်း' :
+    count === 1 ? 'ဒုတိယ ဆီဖြည့်မှတ်တမ်း' : 'တတိယ ဆီဖြည့်မှတ်တမ်း';
+
+  document.getElementById('modalRate').textContent = t.kmRate || DEFAULT_RATE;
+  document.getElementById('modalRemQuota').textContent = rem.toFixed(1) + ' L';
+  document.getElementById('modalLitres').value = '';
+  document.getElementById('modalDate').value   = todayStr();
+  document.getElementById('modalLitCalc').textContent = '— L';
+  document.getElementById('modalCanFill').textContent = '— L';
+  document.getElementById('modalKmDiff').textContent  = '— km';
+  // Pre-fill previous odo from last saved reading
+  const lastOdo = data.lastOdo || 0;
+  document.getElementById('modalOdoPrev').value = lastOdo > 0 ? lastOdo : '';
+  document.getElementById('modalOdoCurr').value = '';
+  document.getElementById('recordOverlay').classList.add('open');
+}
+
+function updateModalCalc() {
+  const t    = getActiveTaxi();
+  const prev = parseFloat(document.getElementById('modalOdoPrev').value) || 0;
+  const curr = parseFloat(document.getElementById('modalOdoCurr').value) || 0;
+  const rate = t ? (t.kmRate || DEFAULT_RATE) : DEFAULT_RATE;
+  const data = t ? getTaxiData(t.id) : {};
+  const rem  = t ? getRemainingLitres(t, data) : 0;
+
+  document.getElementById('modalRemQuota').textContent = rem.toFixed(1) + ' L';
+  document.getElementById('modalRate').textContent = rate;
+
+  if (prev <= 0 || curr <= 0 || curr <= prev) {
+    document.getElementById('modalKmDiff').textContent = curr > 0 && prev > 0 && curr <= prev ? '⚠️ ကြီးသောဂဏန်းထည့်ပါ' : '— km';
+    document.getElementById('modalLitCalc').textContent = '— L';
+    document.getElementById('modalCanFill').textContent = '— L';
+    return;
+  }
+
+  const km      = curr - prev;
+  const byKm    = kmToLitres(km, rate);
+  const canFill = Math.min(byKm, rem);
+
+  document.getElementById('modalKmDiff').textContent  = km.toLocaleString() + ' km';
+  document.getElementById('modalLitCalc').textContent = byKm.toFixed(1) + ' L';
+  document.getElementById('modalCanFill').textContent = canFill.toFixed(1) + ' L';
+
+  // Auto-fill litres field
+  document.getElementById('modalLitres').value = canFill.toFixed(1);
+}
+
+function saveRefill() {
+  const t = getActiveTaxi();
+  if (!t) return;
+
+  const prev   = parseFloat(document.getElementById('modalOdoPrev').value) || 0;
+  const curr   = parseFloat(document.getElementById('modalOdoCurr').value) || 0;
+  const litres = parseFloat(document.getElementById('modalLitres').value);
+  const dateMs = dateFromStr(document.getElementById('modalDate').value);
+
+  if (prev <= 0 || curr <= 0)    { showToast('ကားဒိုင်ခွက် ကီလို နှစ်ခု ထည့်ပါ'); return; }
+  if (curr <= prev)               { showToast('ယနေ့ ကီလို > ယခင် ကီလို ဖြစ်ရမည်'); return; }
+  if (!litres || litres <= 0)    { showToast('လီတာ ထည့်ပါ'); return; }
+
+  let data  = getTaxiData(t.id);
+  data = checkWindowExpiry(t, data);
+
+  const count = getRefillCount(data);
+  const rem   = getRemainingLitres(t, data);
+  const km    = curr - prev;
+
+  if (count >= MAX_REFILLS) { showToast('3 ကြိမ် ပြည့်သွားပါပြီ'); return; }
+  if (litres > rem + 0.05)  { showToast(`ကိုတာ ${rem.toFixed(1)} L သာ ကျန်ပါသည်`); return; }
+
+  if (!data.refills) data.refills = [];
+  if (!data.windowStart) data.windowStart = dateMs;
+
+  data.refills.push({ litres, km, odoPrev: prev, odoCurr: curr, date: dateMs });
+  data.usedL = getUsedLitres(data);
+  // Save current odo as next "previous" reading
+  data.lastOdo = curr;
+  saveTaxiData(t.id, data);
+
+  closeOverlay('recordOverlay');
+  showToast(`✅ အကြိမ် ${count+1} — ${litres.toFixed(1)} L မှတ်တမ်းတင်ပြီး\n${prev.toLocaleString()} → ${curr.toLocaleString()} km (${km} km)\nကျန်: ${(rem-litres).toFixed(1)} L`);
+  scheduleNotifs();
+  renderHome();
+}
+
+// ══════════════════════════════════════════
+// EDIT / DELETE
+// ══════════════════════════════════════════
+
+function showEditModal() {
+  const t = getActiveTaxi();
+  if (!t) return;
+  const data  = getTaxiData(t.id);
+  const count = getRefillCount(data);
+  if (count === 0) return;
+  const last = data.refills[count-1];
+
+  document.getElementById('editTitle').textContent = `အကြိမ် ${count} ပြင်ဆင်မည်`;
+  document.getElementById('editHintLbl').textContent =
+    `အကြိမ် ${count} — လက်ရှိ: ${last.litres.toFixed(1)} L  |  km: ${last.km || '—'}`;
+  document.getElementById('editLitres').value = last.litres.toFixed(1);
+  document.getElementById('editOverlay').classList.add('open');
+}
+
+function saveEdit() {
+  const t = getActiveTaxi();
+  if (!t) return;
+  const newL = parseFloat(document.getElementById('editLitres').value);
+  if (!newL || newL <= 0) { showToast('ကိန်းဂဏန်း မှားသည်'); return; }
+
+  const data  = getTaxiData(t.id);
+  const count = getRefillCount(data);
+  const others = data.refills.slice(0,-1).reduce((s,r)=>s+r.litres,0);
+  if (newL > t.maxQuota - others + 0.05) { showToast('ကိုတာ ကျော်သည်'); return; }
+
+  data.refills[count-1].litres = newL;
+  data.usedL = getUsedLitres(data);
+  saveTaxiData(t.id, data);
+  closeOverlay('editOverlay');
+  showToast(`✅ ${newL.toFixed(1)} L သို့ ပြင်ပြီး`);
+  renderHome();
+}
+
+function confirmDelete() {
+  const t = getActiveTaxi();
+  if (!t) return;
+  const data  = getTaxiData(t.id);
+  const count = getRefillCount(data);
+  if (!confirm(`အကြိမ် ${count} ဖျက်မည်လား?`)) return;
+
+  if (count === 1) {
+    data.refills = []; data.windowStart = null; data.usedL = 0;
+  } else {
+    data.refills.pop();
+    data.usedL = getUsedLitres(data);
+  }
+  saveTaxiData(t.id, data);
+  closeOverlay('editOverlay');
+  showToast('ဖျက်ပြီး');
+  renderHome();
+}
+
+// ══════════════════════════════════════════
+// TAXI CRUD
+// ══════════════════════════════════════════
+
+let editingId = null;
+
+function goAddTaxi() {
+  editingId = null;
+  document.getElementById('setupTitle').textContent = 'Taxi အသစ် ထည့်မည်';
+  document.getElementById('inputName').value      = '';
+  document.getElementById('inputMaxQuota').value  = '';
+  document.getElementById('inputKmRate').value    = '6';
+  document.getElementById('quotaHint').style.display = 'none';
+  showPage('setup');
+}
+
+function updateQuotaHint() {
+  const q    = parseFloat(document.getElementById('inputMaxQuota').value) || 0;
+  const rate = parseFloat(document.getElementById('inputKmRate').value) || 6;
+  const hint = document.getElementById('quotaHint');
+  if (q > 0) {
+    const kmNeeded = q * rate;
+    hint.style.display = 'block';
+    hint.textContent   = `Full quota ဖြည့်ရန် ${kmNeeded} km မောင်းရမည် (${q} L × ${rate} km/L)`;
+  } else {
+    hint.style.display = 'none';
+  }
+}
+
+function saveTaxi() {
+  const name  = document.getElementById('inputName').value.trim();
+  const quota = parseFloat(document.getElementById('inputMaxQuota').value);
+  const rate  = parseFloat(document.getElementById('inputKmRate').value) || DEFAULT_RATE;
+
+  if (!name)            { showToast('Taxi နာမည် ထည့်ပါ'); return; }
+  if (!quota || quota<=0){ showToast('Max ကိုတာ ထည့်ပါ'); return; }
+
+  const taxis = getTaxis();
+  if (editingId) {
+    const t = taxis.find(x=>x.id===editingId);
+    if (t) { t.name=name; t.maxQuota=quota; t.kmRate=rate; }
+    saveTaxis(taxis);
+    showToast('✅ ပြင်ဆင်ပြီး');
+  } else {
+    const id = 'tx_' + Date.now();
+    taxis.push({ id, name, maxQuota: quota, kmRate: rate });
+    saveTaxis(taxis);
+    setActiveTaxi(id);
+    showToast(`✅ ${name} ထည့်ပြီး! Max: ${quota} L | Rate: ${rate} km/L`);
+    scheduleNotifs();
+  }
+  showPage('home');
+}
+
+function showTaxiOptions() {
+  const taxis  = getTaxis();
+  const active = getActiveTaxi();
+  const list   = document.getElementById('taxiOptList');
+  list.innerHTML = '';
+
+  taxis.forEach(t => {
+    const sel = active && t.id === active.id;
+    const b = document.createElement('button');
+    b.className = 'modal-opt' + (sel ? ' gold' : '');
+    b.innerHTML = `${sel?'✅ ':''}🚕 ${t.name}<br><small style="color:var(--gray)">Max: ${t.maxQuota} L | ${t.kmRate||6} km/L</small>`;
+    b.onclick = () => { setActiveTaxi(t.id); closeOverlay('taxiOptOverlay'); renderHome(); };
+    list.appendChild(b);
+
+    const eb = document.createElement('button');
+    eb.className = 'modal-opt';
+    eb.style.cssText = 'font-size:13px;color:var(--gray);padding:10px 14px';
+    eb.textContent = '  ✏️ ပြင်ဆင်မည်';
+    eb.onclick = () => {
+      closeOverlay('taxiOptOverlay');
+      editingId = t.id;
+      document.getElementById('setupTitle').textContent = 'Taxi ပြင်ဆင်မည်';
+      document.getElementById('inputName').value      = t.name;
+      document.getElementById('inputMaxQuota').value  = t.maxQuota;
+      document.getElementById('inputKmRate').value    = t.kmRate || 6;
+      updateQuotaHint();
+      showPage('setup');
+    };
+    list.appendChild(eb);
+
+    if (taxis.length > 1) {
+      const db = document.createElement('button');
+      db.className = 'modal-opt danger';
+      db.style.cssText = 'font-size:13px;padding:10px 14px';
+      db.textContent = '  🗑️ ဖျက်မည်';
+      db.onclick = () => {
+        if (confirm(`${t.name} ကို ဖျက်မည်လား?`)) {
+          const newList = getTaxis().filter(x=>x.id!==t.id);
+          saveTaxis(newList);
+          localStorage.removeItem('tq_d_'+t.id);
+          if (active&&active.id===t.id&&newList.length) setActiveTaxi(newList[0].id);
+          closeOverlay('taxiOptOverlay');
+          renderHome();
+        }
+      };
+      list.appendChild(db);
+    }
+    const sep=document.createElement('div');
+    sep.style.cssText='height:1px;background:var(--card2);margin:4px 0';
+    list.appendChild(sep);
+  });
+
+  document.getElementById('taxiOptTitle').textContent = `Taxi (${taxis.length})`;
+  document.getElementById('taxiOptOverlay').classList.add('open');
+}
+
+// ══════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════
+
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btnInstall').style.display = '';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  showToast('✅ App install ပြီး!');
+});
+
+async function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    if (outcome==='accepted') showToast('✅ Installing...');
+    deferredPrompt = null;
+  } else {
+    showToast('⋮ Menu → "Add to Home Screen" နှိပ်ပါ');
+  }
+}
+
+async function requestNotif() {
+  if (!('Notification' in window)) { showToast('ဤ browser notification မထောက်ခံပါ'); return; }
+  if (Notification.permission === 'granted') {
+    showToast('✅ Notification ဖွင့်ထားပြီး');
+    new Notification('✅ Taxi ကိုတာ', {body:'Notification အလုပ်လုပ်ပြီ!', icon:'./icon-192.png', tag:'tq-test'});
+    scheduleNotifs();
+    return;
+  }
+  const result = await Notification.requestPermission();
+  if (result === 'granted') {
+    showToast('✅ Notification ဖွင့်ပြီး!');
+    new Notification('✅ Taxi ကိုတာ', {body:'Notification အလုပ်လုပ်ပြီ!', icon:'./icon-192.png', tag:'tq-test'});
+    scheduleNotifs();
+    const btn = document.getElementById('notifBtn');
+    btn.textContent = '✅ Notification ဖွင့်ထားပြီး';
+    btn.style.background = 'var(--green)';
+  } else {
+    showToast('❌ Notification ပိတ်ထားသည်\nSettings → Site Settings → Notifications');
+  }
+}
+
+function testNotif(type) {
+  if (Notification.permission !== 'granted') {
+    showToast('⚠️ Notification ခွင့်ပြုမထားပါ\n"Notification ခွင့်ပြုမည်" ဦးနှိပ်ပါ');
+    return;
+  }
+  const t   = getActiveTaxi();
+  const name = t ? t.name.split('—')[0].trim() : 'Taxi';
+  const data = t ? getTaxiData(t.id) : {};
+  const rem  = t ? getRemainingLitres(t,data) : 0;
+  const left = t ? MAX_REFILLS - getRefillCount(data) : 0;
+
+  try {
+    if (type === 'morning') {
+      new Notification('🌅 Taxi ကိုတာ — မနက် သတိပေး', {
+        body: `${name} — ကျန်ကိုတာ: ${rem.toFixed(1)} L | ဖြည့်ခွင့်ကျန်: ${left} ကြိမ်`,
+        icon: './icon-192.png', tag: 'tq-morning'
+      });
+    } else {
+      new Notification('🌙 Taxi ကိုတာ — ညနေ သတိပေး', {
+        body: `${name} — ကျန်ကိုတာ: ${rem.toFixed(1)} L | Window ကျန် ${daysLeft(data.windowStart)} ရက်`,
+        icon: './icon-192.png', tag: 'tq-evening'
+      });
+    }
+    showToast('✅ Notification ပို့ပြီး!');
+  } catch(e) { showToast('Error: '+e.message); }
+}
+
+function scheduleNotifs() {
+  if (!('serviceWorker' in navigator)) return;
+  const taxis    = getTaxis();
+  const settings = getNotifSettings();
+  const schedules = [];
+
+  taxis.forEach(t => {
+    const data = getTaxiData(t.id);
+    const rem  = getRemainingLitres(t, data);
+    const cnt  = getRefillCount(data);
+    const dl   = daysLeft(data.windowStart);
+    const name = t.name.split('—')[0].trim();
+
+    if (settings.morning && cnt < MAX_REFILLS && rem > 0) {
+      schedules.push({
+        title: `🌅 ${name} — ဆီဖြည့်ချိန်ရပြီ`,
+        body:  `ကျန်ကိုတာ: ${rem.toFixed(1)} L | ဖြည့်ခွင့်: ${MAX_REFILLS-cnt} ကြိမ်`,
+        hour: 7, taxiId: t.id, tag: 'tq-m-'+t.id
+      });
+    }
+    if (settings.evening && dl <= 2 && cnt < MAX_REFILLS && rem > 0) {
+      schedules.push({
+        title: `🌙 ${name} — ကိုတာ Window ကုန်မည်`,
+        body:  `${dl} ရက်နောက် Window ပြန်သစ်မည် | ကျန်: ${rem.toFixed(1)} L`,
+        hour: 18, taxiId: t.id, tag: 'tq-e-'+t.id
+      });
+    }
+    if (settings.reset && dl === 0 && data.windowStart) {
+      schedules.push({
+        title: `🆕 ${name} — ကိုတာ Window ပြန်သစ်ပြီ!`,
+        body:  `Max ${t.maxQuota} L နှင့် 3 ကြိမ် ပြန်ဖြည့်နိုင်ပြီ`,
+        hour: 8, taxiId: t.id, tag: 'tq-r-'+t.id
+      });
+    }
+  });
+
+  navigator.serviceWorker.ready.then(sw => {
+    if (sw.active) sw.active.postMessage({type:'SCHEDULE', schedules});
+  }).catch(()=>{});
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION & HELPERS
+// ══════════════════════════════════════════
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const navMap = {home:'nav-home', setup:'nav-setup', notifications:'nav-notif'};
+  const navEl  = document.getElementById(navMap[name]);
+  if (navEl) navEl.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'notifications') {
+    const s = getNotifSettings();
+    document.getElementById('togMorning').checked = s.morning;
+    document.getElementById('togEvening').checked = s.evening;
+    document.getElementById('togReset').checked   = s.reset;
+    if (Notification.permission === 'granted') {
+      const b = document.getElementById('notifBtn');
+      b.textContent = '✅ Notification ဖွင့်ထားပြီး';
+      b.style.background = 'var(--green)';
+    }
+  }
+}
+
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Close overlays on bg click
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
+});
+
+// iOS install banner
+function checkInstall() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.navigator.standalone === true;
+  const android = /android/i.test(navigator.userAgent);
+  if ((ios && !standalone) || (android && !window.matchMedia('(display-mode: standalone)').matches)) {
+    document.getElementById('installBanner').classList.add('show');
+  }
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('load', () => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+  checkInstall();
+  const taxis = getTaxis();
+  if (taxis.length === 0) {
+    showPage('setup');
+  } else {
+    showPage('home');
+  }
+  scheduleNotifs();
+});
+</script>
+</body>
+</html>
